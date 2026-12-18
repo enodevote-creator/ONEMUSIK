@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: youtube-to-wav
+    runtime: docker
+    plan: starter
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.0
+      - key: WEB_CONCURRENCY
+        value: 1

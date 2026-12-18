@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Konversi audio dari konten YouTube yang Anda miliki atau berizin ke format WAV.">
+  <title>YouTube to WAV Converter</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="page">
+    <nav class="topbar">
+      <div class="brand"><span class="brand-icon">♫</span> Audio<span>Convert</span></div>
+      <div class="tag">ONLINE WAV TOOL</div>
+    </nav>
+
+    <section class="hero">
+      <div class="eyebrow"><span></span> SIMPLE AUDIO TOOL</div>
+      <h1>Ubah audio ke<br><em>format WAV.</em></h1>
+      <p class="intro">Tempel tautan video, pilih kualitas audio, lalu unduh file WAV Anda. Bisa digunakan dari HP maupun komputer.</p>
+
+      <div class="converter">
+        <label for="youtubeUrl">URL VIDEO YOUTUBE</label>
+        <div class="url-box">
+          <span class="youtube-icon">▶</span>
+          <input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
+        </div>
+
+        <div class="options">
+          <div class="quality">
+            <label for="quality">KUALITAS AUDIO</label>
+            <select id="quality">
+              <option value="best">Terbaik (mengikuti sumber)</option>
+              <option value="high">48 kHz</option>
+              <option value="standard">44.1 kHz</option>
+            </select>
+          </div>
+          <div class="format">
+            <label>FORMAT OUTPUT</label>
+            <div class="wav-chip">WAV <span>●</span></div>
+          </div>
+        </div>
+
+        <label class="permission">
+          <input id="authorized" type="checkbox">
+          <span>Saya memiliki hak atau izin untuk mengunduh dan mengonversi konten ini.</span>
+        </label>
+
+        <button id="convertBtn" onclick="convertAudio()">
+          <span id="btnText">Konversi ke WAV</span><span class="arrow">↗</span>
+        </button>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+        <a id="downloadLink" class="download-link" hidden>Unduh file WAV ↓</a>
+        <div class="fineprint">Batas durasi 60 menit per video. Maksimal 5 permintaan konversi per jam per alamat IP.</div>
+      </div>
+    </section>
+
+    <section class="steps">
+      <div><b>01</b><strong>Tempel tautan</strong><p>Masukkan tautan konten yang boleh Anda unduh.</p></div>
+      <div><b>02</b><strong>Pilih kualitas</strong><p>Pilih sample rate WAV sesuai kebutuhan.</p></div>
+      <div><b>03</b><strong>Unduh audio</strong><p>Simpan hasil konversi ke perangkat.</p></div>
+    </section>
+    <footer>AudioConvert · Gunakan hanya untuk konten yang Anda miliki atau memiliki izin untuk digunakan.</footer>
+  </main>
+  <script>
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+    async function convertAudio() {
+      const url = document.getElementById('youtubeUrl').value.trim();
+      const quality = document.getElementById('quality').value;
+      const authorized = document.getElementById('authorized').checked;
+      const button = document.getElementById('convertBtn');
+      const status = document.getElementById('status');
+      const btnText = document.getElementById('btnText');
+      const downloadLink = document.getElementById('downloadLink');
+
+      downloadLink.hidden = true;
+      if (!url) return showStatus('Masukkan link YouTube terlebih dahulu.', 'error');
+      if (!authorized) return showStatus('Centang konfirmasi hak atau izin penggunaan konten.', 'error');
+
+      button.disabled = true;
+      btnText.textContent = 'Menyiapkan...';
+      showStatus('Mengirim permintaan konversi...', '');
+      try {
+        const response = await fetch('/api/convert', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({url, quality, authorized})
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Permintaan gagal.');
+
+        const jobId = result.job_id;
+        let finished = false;
+        for (let i = 0; i < 180; i++) {
+          await sleep(3000);
+          const statusResponse = await fetch(`/api/status/${jobId}`);
+          const state = await statusResponse.json();
+          if (!statusResponse.ok) throw new Error('Status konversi tidak ditemukan. Coba ulangi.');
+          showStatus(state.message, '');
+          if (state.status === 'done') {
+            downloadLink.href = `/api/download/${jobId}`;
+            downloadLink.hidden = false;
+            showStatus('Selesai! File WAV siap diunduh.', 'success');
+            finished = true;
+            break;
+          }
+          if (state.status === 'error') throw new Error(state.message);
+        }
+        if (!finished) throw new Error('Waktu tunggu habis. Silakan coba lagi.');
+      } catch (error) {
+        showStatus(error.message, 'error');
+      } finally {
+        button.disabled = false;
+        btnText.textContent = 'Konversi ke WAV';
+      }
+    }
+
+    function showStatus(message, type) {
+      const status = document.getElementById('status');
+      status.className = 'status ' + type;
+      status.textContent = message;
+    }
+    document.getElementById('youtubeUrl').addEventListener('keydown', e => {
+      if (e.key === 'Enter') convertAudio();
+    });
+  </script>
+</body>
+</html>

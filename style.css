@@ -1,0 +1,43 @@
+:root { --ink:#18202d; --muted:#788293; --purple:#6957e8; --line:#e9eaf1; }
+* { box-sizing:border-box; }
+body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(circle at 82% 8%,#e9e5ff 0,transparent 27%),radial-gradient(circle at 8% 70%,#e7f5ff 0,transparent 26%),#f8f9fc; font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif; }
+.page { width:min(100% - 40px,1040px); margin:auto; }
+.topbar { height:88px; display:flex; align-items:center; justify-content:space-between; }
+.brand { font-size:19px; font-weight:800; letter-spacing:-.7px; }
+.brand span:last-child { color:var(--purple); }
+.brand-icon { display:inline-grid; place-items:center; width:31px; height:31px; margin-right:8px; color:white; background:var(--purple); border-radius:10px; }
+.tag { font-size:10px; letter-spacing:1.5px; font-weight:800; color:#7b8191; background:white; border:1px solid var(--line); padding:9px 13px; border-radius:30px; }
+.hero { text-align:center; padding:66px 0 50px; }
+.eyebrow { color:var(--purple); font-size:11px; letter-spacing:2px; font-weight:800; }
+.eyebrow span { display:inline-block; width:7px; height:7px; border-radius:50%; background:#36c99a; margin:0 7px 1px 0; }
+h1 { font-size:clamp(42px,7vw,66px); line-height:1.04; letter-spacing:-3.5px; margin:20px 0 17px; font-weight:850; }
+h1 em { color:var(--purple); font-style:normal; }
+.intro { max-width:510px; margin:0 auto 34px; color:var(--muted); font-size:15px; line-height:1.7; }
+.converter { text-align:left; max-width:650px; margin:auto; padding:30px; background:white; border:1px solid #ececf3; border-radius:20px; box-shadow:0 20px 60px #34305d12; }
+.converter label:not(.permission) { display:block; font-size:10px; font-weight:800; letter-spacing:1.25px; color:#747d8d; margin-bottom:10px; }
+.url-box { height:56px; border:1px solid #e5e6ed; border-radius:11px; display:flex; align-items:center; padding:0 15px; gap:12px; }
+.youtube-icon { display:grid; place-items:center; width:25px; height:18px; font-size:10px; color:white; background:#f04452; border-radius:5px; }
+input[type=url] { width:100%; border:0; outline:0; font-size:14px; color:var(--ink); background:transparent; }
+input::placeholder { color:#adb3bf; }
+.options { display:flex; gap:18px; margin:22px 0 15px; }
+.quality { flex:1; }
+select,.wav-chip { width:100%; height:45px; border:1px solid #e8e9ef; border-radius:9px; background:#fff; padding:0 12px; color:#333b4a; font-size:13px; outline:0; }
+.wav-chip { display:flex; align-items:center; justify-content:space-between; background:#f8f7ff; color:var(--purple); font-weight:800; }
+.wav-chip span { color:#35c995; font-size:11px; }
+.format { width:145px; }
+.permission { display:flex; align-items:flex-start; gap:9px; margin:16px 0 19px; color:#6d7584; font-size:11px; line-height:1.5; }
+.permission input { margin:2px 0 0; accent-color:var(--purple); }
+button { width:100%; height:54px; display:flex; align-items:center; justify-content:center; gap:12px; border:0; border-radius:10px; color:white; background:linear-gradient(110deg,#7665f2,#5946d9); font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 8px 18px #6957e83b; transition:.2s; }
+button:hover { transform:translateY(-1px); }
+button:disabled { opacity:.7; cursor:wait; transform:none; }
+.arrow { font-size:18px; }
+.status { min-height:20px; margin-top:14px; text-align:center; font-size:12px; color:var(--muted); }
+.status.error { color:#d83e4d; } .status.success { color:#159b70; }
+.download-link { display:block; margin:12px auto 0; width:max-content; color:var(--purple); font-weight:800; font-size:13px; text-decoration:none; }
+.download-link:hover { text-decoration:underline; }
+.fineprint { color:#a1a7b2; text-align:center; font-size:10px; line-height:1.6; margin-top:12px; }
+.steps { display:grid; grid-template-columns:repeat(3,1fr); gap:28px; max-width:850px; margin:10px auto 65px; }
+.steps b { display:block; color:var(--purple); font-size:11px; letter-spacing:1px; margin-bottom:12px; }
+.steps strong { font-size:14px; } .steps p { margin:7px 0 0; color:var(--muted); font-size:12px; line-height:1.6; }
+footer { border-top:1px solid #e9eaf0; padding:22px 0 30px; text-align:center; color:#a0a6b2; font-size:10px; }
+@media(max-width:600px) { .page{width:min(100% - 28px,1040px)} .topbar{height:70px} .hero{padding:50px 0 38px} h1{letter-spacing:-2px} .converter{padding:21px 17px} .options{gap:10px} .format{width:112px} select{font-size:11px;padding:0 7px} .steps{grid-template-columns:1fr;gap:18px;margin:5px 8px 42px} .steps p{margin-top:4px} }
